@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Para Veruskiss 💛</title>
+
+<style>
+body {
+  margin: 0;
+  background: #0a0a0a;
+  overflow: hidden;
+  font-family: Arial;
+  color: white;
+}
+
+#inicio, #saludo, #instrucciones, #final {
+  position: absolute;
+  width: 100%;
+  height: 100vh;
+  display: none;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+#inicio {
+  display: flex;
+  flex-direction: column;
+}
+
+#girasolInicio {
+  font-size: 30vw;
+  cursor: pointer;
+  animation: glow 2s infinite alternate;
+}
+
+#textoInicio {
+  font-size: 6vw;
+  color: #ffd966;
+}
+
+#saludo {
+  font-size: 10vw;
+  color: #ffd966;
+}
+
+#instrucciones {
+  font-size: 7vw;
+  padding: 20px;
+}
+
+#escena {
+  display: none;
+  width: 100%;
+  height: 100vh;
+  position: relative;
+}
+
+.flor {
+  position: absolute;
+  font-size: 10vw;
+  animation: caer linear infinite;
+  cursor: pointer;
+}
+
+@keyframes caer {
+  0% { transform: translateY(-10vh); }
+  100% { transform: translateY(110vh); }
+}
+
+/* corazones */
+.corazon {
+  position: absolute;
+  font-size: 5vw;
+  animation: subir 1s linear forwards;
+}
+
+@keyframes subir {
+  0% { transform: scale(0.5) translateY(0); opacity: 1; }
+  100% { transform: scale(1.5) translateY(-100px); opacity: 0; }
+}
+
+#mensaje, #final {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 7vw;
+  background: rgba(0,0,0,0.8);
+  padding: 20px;
+  border-radius: 15px;
+  opacity: 0;
+  transition: 1s;
+  max-width: 90%;
+}
+
+@keyframes glow {
+  from { filter: drop-shadow(0 0 10px gold); }
+  to { filter: drop-shadow(0 0 40px yellow); }
+}
+</style>
+</head>
+
+<body>
+
+<audio id="musica" src="Sin Medias Tintas - Aurozyz.mp3" loop></audio>
+
+<div id="inicio">
+  <div id="girasolInicio">🌻</div>
+  <div id="textoInicio">Toca el girasol 💛</div>
+</div>
+
+<div id="saludo">Hola Veruskiss 💛</div>
+
+<div id="instrucciones">
+  Toca los girasoles 🌻<br>
+  cada uno tiene algo para ti 💛
+</div>
+
+<div id="escena"></div>
+<div id="mensaje"></div>
+<div id="final"></div>
+
+<script>
+
+const audio = document.getElementById("musica");
+
+const mensajes = [
+"Eres muy importante para mí 💛",
+"Haces que todo sea más bonito 💛",
+"Siempre me haces sonreír 💛",
+"No sé cómo explicarlo pero me importas mucho 💛",
+"Tu presencia cambia mis días 💛",
+"Eres alguien que no quiero perder 💛"
+];
+
+let indexMensaje = 0;
+
+/* escribir */
+function escribir(texto, el) {
+  el.innerHTML = "";
+  let i = 0;
+  let int = setInterval(() => {
+    el.innerHTML += texto[i];
+    i++;
+    if (i >= texto.length) clearInterval(int);
+  }, 40);
+}
+
+/* explosión */
+function explosion(x, y) {
+  for (let i = 0; i < 6; i++) {
+    let c = document.createElement("div");
+    c.className = "corazon";
+    c.innerHTML = "💛";
+
+    c.style.left = x + "px";
+    c.style.top = y + "px";
+
+    document.body.appendChild(c);
+
+    setTimeout(() => c.remove(), 1000);
+  }
+}
+
+/* mensaje */
+function mostrarMensaje(e) {
+  const msg = document.getElementById("mensaje");
+
+  if (indexMensaje < mensajes.length) {
+    escribir(mensajes[indexMensaje], msg);
+    msg.style.opacity = 1;
+
+    setTimeout(() => msg.style.opacity = 0, 2000);
+
+    indexMensaje++;
+  }
+
+  let x = e.clientX || (e.touches && e.touches[0].clientX);
+  let y = e.clientY || (e.touches && e.touches[0].clientY);
+
+  explosion(x, y);
+
+  /* SOLO cuando termina todos los mensajes */
+  if (indexMensaje === mensajes.length) {
+    setTimeout(finalEspecial, 2000);
+  }
+}
+
+/* flores */
+function crearFlores() {
+  for (let i = 0; i < 20; i++) {
+    let f = document.createElement("div");
+    f.className = "flor";
+    f.innerHTML = "🌻";
+
+    f.style.left = Math.random() * 100 + "vw";
+    f.style.animationDuration = (4 + Math.random() * 4) + "s";
+
+    f.addEventListener("click", mostrarMensaje);
+    f.addEventListener("touchstart", mostrarMensaje);
+
+    document.getElementById("escena").appendChild(f);
+  }
+}
+
+/* FINAL */
+function finalEspecial() {
+  document.getElementById("escena").style.display = "none";
+
+  let f = document.getElementById("final");
+  f.style.display = "flex";
+  f.style.opacity = 1;
+
+  escribir("La verdad no sé en qué momento te volviste tan importante para mí 💛", f);
+
+  setTimeout(() => {
+    escribir("Pero sí sé algo me gustas mucho 💛", f);
+  }, 5000);
+
+  setTimeout(() => {
+    escribir("Y no quiero perder lo que tenemos 💛", f);
+  }, 9000);
+
+  setTimeout(() => {
+    escribir("Veruskiss 💛", f);
+  }, 13000);
+}
+
+/* inicio */
+document.getElementById("girasolInicio").onclick = () => {
+
+  audio.play();
+
+  document.getElementById("inicio").style.display = "none";
+
+  let s = document.getElementById("saludo");
+  s.style.display = "flex";
+
+  setTimeout(() => {
+    s.style.display = "none";
+
+    let i = document.getElementById("instrucciones");
+    i.style.display = "flex";
+
+    setTimeout(() => {
+      i.style.display = "none";
+      document.getElementById("escena").style.display = "block";
+      crearFlores();
+    }, 3000);
+
+  }, 2500);
+};
+
+</script>
+
+</body>
+</html>
